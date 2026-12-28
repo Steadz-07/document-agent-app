@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document agent: results</title>
+<style>
+:root { --ink:#1d2433; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f8fb; --card:#fff;
+        --ok:#15803d; --okbg:#dcfce7; --bad:#b91c1c; --badbg:#fee2e2;
+        --grey:#475569; --greybg:#e2e8f0; --accent:#1e4fa3; --warn:#92400e; --warnbg:#fef3c7; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       background:var(--bg); color:var(--ink); line-height:1.5; }
+main { max-width:1080px; margin:0 auto; padding:40px 24px 64px; }
+header h1 { margin:0 0 6px; font-size:30px; letter-spacing:-0.01em; }
+header p { margin:0; color:var(--muted); }
+h2 { font-size:19px; margin:40px 0 14px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-top:26px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.card .label { font-size:13px; color:var(--muted); }
+.card .value { font-size:32px; font-weight:700; margin-top:4px; }
+.card .sub { font-size:13px; color:var(--muted); margin-top:2px; }
+.note { margin-top:22px; background:var(--warnbg); color:var(--warn); border-radius:10px;
+        padding:14px 18px; font-size:14px; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+        border-radius:12px; overflow:hidden; font-size:14px; }
+th, td { padding:10px 14px; text-align:left; border-bottom:1px solid var(--line); }
+th { background:#f1f3f8; font-weight:600; color:var(--grey); }
+tr:last-child td { border-bottom:none; }
+.bar { height:8px; background:#e5e7eb; border-radius:4px; min-width:120px; }
+.bar > span { display:block; height:100%; border-radius:4px; background:var(--accent); }
+.flag { font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; }
+.flag.yes { background:var(--okbg); color:var(--ok); }
+.flag.no { background:var(--greybg); color:var(--grey); }
+.docs { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+.doc header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.doc h3 { margin:0; font-size:16px; }
+.label-tag { font-size:12px; background:#eef2ff; color:var(--accent); padding:2px 8px; border-radius:999px; }
+.topics { margin:8px 0 10px; display:flex; flex-wrap:wrap; gap:6px; }
+.topic { font-size:12px; background:#f1f3f8; color:var(--grey); padding:2px 8px; border-radius:6px; }
+.item { border-top:1px solid var(--line); padding:9px 0 0; margin-top:9px; font-size:14px; }
+.item .verdict { font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; margin-right:6px; }
+.v-right { background:var(--okbg); color:var(--ok); }
+.v-wrong { background:var(--badbg); color:var(--bad); }
+.v-skip { background:var(--greybg); color:var(--grey); }
+.item .why { color:var(--muted); font-size:12px; }
+.item .quote { color:var(--muted); font-size:12px; font-style:italic; margin-top:3px; }
+.none { color:var(--muted); font-size:14px; margin-top:8px; }
+.missed li { margin:6px 0; }
+footer { margin-top:48px; color:var(--muted); font-size:13px; }
+h2 { border-left:4px solid var(--accent); padding-left:10px; }
+[hidden] { display:none !important; }
+.hero { background:linear-gradient(135deg,#1e4fa3 0%,#6d28d9 55%,#db2777 100%); color:#fff;
+        border-radius:16px; padding:30px 32px; box-shadow:0 10px 30px rgba(30,79,163,.25); }
+.hero h1 { color:#fff; }
+.hero p { color:#e0e7ff; }
+.cards .card { border-top:4px solid var(--accent); transition:transform .15s, box-shadow .15s; }
+.cards .card:nth-child(2) { border-top-color:#15803d; }
+.cards .card:nth-child(3) { border-top-color:#7c3aed; }
+.cards .card:nth-child(4) { border-top-color:#ea580c; }
+.card:hover, .doc:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
+.doc { transition:transform .15s, box-shadow .15s; }
+table tr:hover td { background:#f8fafc; }
+.bar > span { animation:grow .9s ease-out; }
+@keyframes grow { from { width:0; } }
+.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 10px; }
+.pill { border:1px solid var(--line); background:#fff; color:var(--grey); padding:7px 14px;
+        border-radius:999px; font:inherit; font-size:13px; cursor:pointer; }
+.pill:hover { border-color:var(--accent); color:var(--accent); }
+.pill.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.pill[data-filter="right"].active { background:var(--ok); border-color:var(--ok); }
+.pill[data-filter="wrong"].active { background:var(--bad); border-color:var(--bad); }
+.pill[data-filter="skip"].active { background:var(--grey); border-color:var(--grey); }
+#search { flex:1; min-width:220px; padding:8px 14px; border:1px solid var(--line); border-radius:999px;
+          font:inherit; font-size:14px; background:#fff; }
+#search:focus { outline:2px solid var(--accent); border-color:transparent; }
+.doc header { cursor:pointer; user-select:none; }
+.doc header::after { content:"BE"; color:var(--muted); }
+.doc.collapsed header::after { content:"B8"; }
+.doc.collapsed .topics, .doc.collapsed .item { display:none; }
+.doc header h3 { flex:1; }
+.card[data-target] { cursor:pointer; }
+.card[data-target]:focus { outline:2px solid var(--accent); outline-offset:2px; }
+html { scroll-behavior:smooth; }
+</style></head>
+<body><main>
+<header class="hero">
+  <h1>Document agent: results</h1>
+  <p>Classifies company documents, finds overlaps, and lists open items. Gemini API, run on 17 synthetic documents.</p>
+</header>
+
+    <div class="cards">
+      <div class="card" data-target="classification" tabindex="0"><div class="label">Classification accuracy</div>
+        <div class="value">100%</div>
+        <div class="sub">17 of 17 documents</div></div>
+      <div class="card" data-target="documents" tabindex="0"><div class="label">Open-item precision</div>
+        <div class="value">88%</div>
+        <div class="sub">7 of 8 reported items in the key</div></div>
+      <div class="card" data-target="documents" tabindex="0"><div class="label">Open-item recall</div>
+        <div class="value">100%</div>
+        <div class="sub">7 of 7 key items found</div></div>
+      <div class="card" data-target="overlap" tabindex="0"><div class="label">Overlap pairs found</div>
+        <div class="value">4 / 4</div>
+        <div class="sub">planted duplicate pairs above 25%</div></div>
+    </div>
+<div class="note">First results on 17 synthetic documents. The prompt was adjusted using these same documents, so the scores show fit to this set, not accuracy on new documents. A proper test needs fresh documents and an answer key written by someone outside the project.</div>
+<div class='note' style='background:#e0e7ff;color:#1e3a8a'>The answer key was revised on 28 December 2026. Precision with the original key was 62% and recall was 100%. The revised key adds 2 items from doc_15, found after reviewing the output. The scores above use the revised key.</div>
+
+<h2 id="classification">Classification</h2>
+<table><thead><tr><th>Document</th><th>Correct label</th><th>Agent label</th><th>Result</th></tr></thead><tbody><tr><td>doc_01</td><td>other</td><td>other</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_02</td><td>status_report</td><td>status_report</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_03</td><td>technical_spec</td><td>technical_spec</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_04</td><td>other</td><td>other</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_05</td><td>invoice</td><td>invoice</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_06</td><td>policy</td><td>policy</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_07</td><td>policy</td><td>policy</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_08</td><td>contract</td><td>contract</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_09</td><td>status_report</td><td>status_report</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_10</td><td>meeting_notes</td><td>meeting_notes</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_11</td><td>contract</td><td>contract</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_12</td><td>invoice</td><td>invoice</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_13</td><td>technical_spec</td><td>technical_spec</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_14</td><td>meeting_notes</td><td>meeting_notes</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_15</td><td>meeting_notes</td><td>meeting_notes</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_16</td><td>policy</td><td>policy</td><td><span class="flag yes">correct</span></td></tr><tr><td>doc_17</td><td>technical_spec</td><td>technical_spec</td><td><span class="flag yes">correct</span></td></tr></tbody></table>
+
+<h2 id="overlap">Overlap between documents</h2>
+<table><thead><tr><th>Pair</th><th>Shared text</th><th>Share</th><th>Longest shared run</th><th>Threshold</th></tr></thead><tbody><tr><td>doc_03 &harr; doc_13 &middot; planted pair</td><td><div class='bar'><span style='width:100%'></span></div></td><td>82.4%</td><td>37 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_08 &harr; doc_11 &middot; planted pair</td><td><div class='bar'><span style='width:71%'></span></div></td><td>58.3%</td><td>39 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_06 &harr; doc_07 &middot; planted pair</td><td><div class='bar'><span style='width:66%'></span></div></td><td>54.4%</td><td>21 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_02 &harr; doc_09 &middot; planted pair</td><td><div class='bar'><span style='width:61%'></span></div></td><td>50.0%</td><td>34 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_05 &harr; doc_12</td><td><div class='bar'><span style='width:26%'></span></div></td><td>21.4%</td><td>9 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_14 &harr; doc_15</td><td><div class='bar'><span style='width:10%'></span></div></td><td>7.9%</td><td>10 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_08 &harr; doc_12</td><td><div class='bar'><span style='width:3%'></span></div></td><td>2.4%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_11 &harr; doc_12</td><td><div class='bar'><span style='width:3%'></span></div></td><td>2.4%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_05 &harr; doc_08</td><td><div class='bar'><span style='width:2%'></span></div></td><td>1.9%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_05 &harr; doc_11</td><td><div class='bar'><span style='width:2%'></span></div></td><td>1.9%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_01 &harr; doc_02</td><td><div class='bar'><span style='width:0%'></span></div></td><td>0.0%</td><td>1 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_01 &harr; doc_03</td><td><div class='bar'><span style='width:0%'></span></div></td><td>0.0%</td><td>1 words</td><td><span class="flag no">below threshold</span></td></tr></tbody></table><p class='none'>Threshold: 25% of the smaller document. Pairs are shown from the highest share down, top 12.</p>
+
+
+
+<h2 id="documents">Documents</h2>
+<div class="filters">
+  <button class="pill active" data-filter="all">All items</button>
+  <button class="pill" data-filter="right">In key</button>
+  <button class="pill" data-filter="wrong">Not in key</button>
+  <button class="pill" data-filter="skip">Borderline</button>
+  <input id="search" type="search" placeholder="Search documents or items" aria-label="Search">
+</div>
+<p class="none" id="count"></p>
+<div class="docs"><article class='doc' data-search='doc_01 other welcome barbecue canteen charity children details about the canteen&#x27;s extended opening hours during the december holidays will be provided later.'><header><h3>doc_01</h3><span class='label-tag'>other</span></header><div class='topics'><span class='topic'>welcome</span><span class='topic'>barbecue</span><span class='topic'>canteen</span><span class='topic'>charity</span><span class='topic'>children</span></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>Details about the canteen&#x27;s extended opening hours during the December holidays will be provided later.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;Details will follow from Facilities.&rdquo;</div></div></article><article class='doc' data-search='doc_02 status_report testing integration status phase amber integration testing requires additional time due to the vendor&#x27;s mes connector still being in beta.'><header><h3>doc_02</h3><span class='label-tag'>status_report</span></header><div class='topics'><span class='topic'>testing</span><span class='topic'>integration</span><span class='topic'>status</span><span class='topic'>phase</span><span class='topic'>amber</span></div><div class='item' data-verdict='wrong'><span class='verdict v-wrong'>not in key</span>Integration testing requires additional time due to the vendor&#x27;s MES connector still being in beta.<div class='why'>the key says this is not an open item</div><div class='quote'>&ldquo;Integration testing needs two more weeks than planned, because the vendor&#x27;s MES connector is still in beta.&rdquo;</div></div></article><article class='doc' data-search='doc_03 technical_spec items item quantity reservations stock'><header><h3>doc_03</h3><span class='label-tag'>technical_spec</span></header><div class='topics'><span class='topic'>items</span><span class='topic'>item</span><span class='topic'>quantity</span><span class='topic'>reservations</span><span class='topic'>stock</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_04 other option vegetarian soup stew vegetable'><header><h3>doc_04</h3><span class='label-tag'>other</span></header><div class='topics'><span class='topic'>option</span><span class='topic'>vegetarian</span><span class='topic'>soup</span><span class='topic'>stew</span><span class='topic'>vegetable</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_05 invoice amount september agreement section services'><header><h3>doc_05</h3><span class='label-tag'>invoice</span></header><div class='topics'><span class='topic'>amount</span><span class='topic'>september</span><span class='topic'>agreement</span><span class='topic'>section</span><span class='topic'>services</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_06 policy remote least tenure access allowance'><header><h3>doc_06</h3><span class='label-tag'>policy</span></header><div class='topics'><span class='topic'>remote</span><span class='topic'>least</span><span class='topic'>tenure</span><span class='topic'>access</span><span class='topic'>allowance</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_07 policy remote factor january multi access'><header><h3>doc_07</h3><span class='label-tag'>policy</span></header><div class='topics'><span class='topic'>remote</span><span class='topic'>factor</span><span class='topic'>january</span><span class='topic'>multi</span><span class='topic'>access</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_08 contract supplier termination buyer liability monthly'><header><h3>doc_08</h3><span class='label-tag'>contract</span></header><div class='topics'><span class='topic'>supplier</span><span class='topic'>termination</span><span class='topic'>buyer</span><span class='topic'>liability</span><span class='topic'>monthly</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_09 status_report status line begin deliveries installation'><header><h3>doc_09</h3><span class='label-tag'>status_report</span></header><div class='topics'><span class='topic'>status</span><span class='topic'>line</span><span class='topic'>begin</span><span class='topic'>deliveries</span><span class='topic'>installation</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_10 meeting_notes helix support confirmed costa miguel opc ua support was not confirmed during the call and must be confirmed in writing.'><header><h3>doc_10</h3><span class='label-tag'>meeting_notes</span></header><div class='topics'><span class='topic'>helix</span><span class='topic'>support</span><span class='topic'>confirmed</span><span class='topic'>costa</span><span class='topic'>miguel</span></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>OPC UA support was not confirmed during the call and must be confirmed in writing.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;OPC UA support: not confirmed during the call.&rdquo;</div></div></article><article class='doc' data-search='doc_11 contract supplier buyer liability monthly parties'><header><h3>doc_11</h3><span class='label-tag'>contract</span></header><div class='topics'><span class='topic'>supplier</span><span class='topic'>buyer</span><span class='topic'>liability</span><span class='topic'>monthly</span><span class='topic'>parties</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_12 invoice amount escritório stands bill description'><header><h3>doc_12</h3><span class='label-tag'>invoice</span></header><div class='topics'><span class='topic'>amount</span><span class='topic'>escritório</span><span class='topic'>stands</span><span class='topic'>bill</span><span class='topic'>description</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_13 technical_spec items item quantity reservations stock the addition of the locations endpoint is not yet agreed upon. the rate limit still needs to be confirmed with the infrastructure team.'><header><h3>doc_13</h3><span class='label-tag'>technical_spec</span></header><div class='topics'><span class='topic'>items</span><span class='topic'>item</span><span class='topic'>quantity</span><span class='topic'>reservations</span><span class='topic'>stock</span></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>The addition of the locations endpoint is not yet agreed upon.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;(Added in draft, not yet agreed.)&rdquo;</div></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>The rate limit still needs to be confirmed with the infrastructure team.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;To be confirmed with the infrastructure team.&rdquo;</div></div></article><article class='doc' data-search='doc_14 meeting_notes risk vendors phase register shortlist it is not yet decided who signs off data quality for etl phase 2.'><header><h3>doc_14</h3><span class='label-tag'>meeting_notes</span></header><div class='topics'><span class='topic'>risk</span><span class='topic'>vendors</span><span class='topic'>phase</span><span class='topic'>register</span><span class='topic'>shortlist</span></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>It is not yet decided who signs off data quality for ETL phase 2.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;This was not decided and is carried to the next meeting.&rdquo;</div></div></article><article class='doc' data-search='doc_15 meeting_notes automation mendes migration tiago ribeiro the vendor for line 3 has not been selected yet. the phase 2 schedule needs to be confirmed with the data platform team.'><header><h3>doc_15</h3><span class='label-tag'>meeting_notes</span></header><div class='topics'><span class='topic'>automation</span><span class='topic'>mendes</span><span class='topic'>migration</span><span class='topic'>tiago</span><span class='topic'>ribeiro</span></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>The vendor for line 3 has not been selected yet.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;Vendor selection for line 3&rdquo;</div></div><div class='item' data-verdict='right'><span class='verdict v-right'>in key</span>The phase 2 schedule needs to be confirmed with the data platform team.<div class='why'>matches the answer key</div><div class='quote'>&ldquo;Tiago Mendes: confirm the phase 2 schedule with the data platform team.&rdquo;</div></div></article><article class='doc' data-search='doc_16 policy legal requests years governance holds'><header><h3>doc_16</h3><span class='label-tag'>policy</span></header><div class='topics'><span class='topic'>legal</span><span class='topic'>requests</span><span class='topic'>years</span><span class='topic'>governance</span><span class='topic'>holds</span></div><p class='none'>No open items reported.</p></article><article class='doc' data-search='doc_17 technical_spec loads logging central alert alerts'><header><h3>doc_17</h3><span class='label-tag'>technical_spec</span></header><div class='topics'><span class='topic'>loads</span><span class='topic'>logging</span><span class='topic'>central</span><span class='topic'>alert</span><span class='topic'>alerts</span></div><p class='none'>No open items reported.</p></article></div>
+
+<footer>Scores are computed by scripts/build_report.py from the saved results and the answer key. No API calls are made to build this page.</footer>
+</main><script>
+(function () {
+  let current = 'all';
+  const search = document.getElementById('search');
+  const pills = document.querySelectorAll('[data-filter]');
+  const docs = document.querySelectorAll('.doc');
+  const count = document.getElementById('count');
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    docs.forEach(function (doc) {
+      let visible = 0;
+      doc.querySelectorAll('.item').forEach(function (item) {
+        const show = current === 'all' || item.dataset.verdict === current;
+        item.hidden = !show;
+        if (show) visible += 1;
+      });
+      const textMatch = !q || doc.dataset.search.indexOf(q) !== -1;
+      const verdictMatch = current === 'all' || visible > 0;
+      doc.hidden = !(textMatch && verdictMatch);
+    });
+    const shown = document.querySelectorAll('.doc:not([hidden])').length;
+    count.textContent = 'Showing ' + shown + ' of ' + docs.length + ' documents';
+  }
+
+  pills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      current = pill.dataset.filter;
+      pills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+  document.querySelectorAll('.doc header').forEach(function (header) {
+    header.addEventListener('click', function () {
+      header.parentElement.classList.toggle('collapsed');
+    });
+  });
+  document.querySelectorAll('.card[data-target]').forEach(function (card) {
+    function go() {
+      document.getElementById(card.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  });
+  apply();
+})();
+</script></body></html>

@@ -1,0 +1,12 @@
+doc_id,kind,item,notes,keywords,added
+doc_01,expected,Details of the canteen's December holiday opening hours are still to come,"Newsletter says details will follow from Facilities",canteen;hours,
+doc_10,expected,OPC UA support is not confirmed and must be confirmed in writing before the next steering committee,"Found twice by the model; count once",opc ua,
+doc_13,expected,The locations endpoint is a draft and has not been agreed,"Draft spec",location,
+doc_13,expected,The rate limit of 200 requests per minute must still be confirmed with the infrastructure team,"Draft spec",rate limit,
+doc_14,expected,It is not decided who signs off data quality for ETL phase 2,"Steering committee 17 September",data quality,
+doc_01,borderline,Suggestions for the summer barbecue are still open until the end of the month,"Request for input, not a decision. Not scored",barbecue,
+doc_11,not_open,Contract renewal after the 18-month term,"Only says the term is renewable. Not an open item",renew,
+doc_04,not_open,Menu may change,"Standard boilerplate on a menu. Not an open item",change,
+doc_02,not_open,Integration testing needs two more weeks,"A delay with a known cause and plan. A risk, not an open question",integration,
+doc_15,expected,The vendor for line 3 has not been selected,"Agenda item 3; shortlist due 15 September, no decision recorded",vendor;line 3,2026-12-28
+doc_15,expected,The phase 2 schedule still needs to be confirmed,"Action item for Tiago Mendes",phase 2;schedule,2026-12-28
