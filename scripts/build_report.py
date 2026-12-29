@@ -80,6 +80,7 @@ h2 { border-left:4px solid var(--accent); padding-left:10px; }
 .cards .card:nth-child(2) { border-top-color:#15803d; }
 .cards .card:nth-child(3) { border-top-color:#7c3aed; }
 .cards .card:nth-child(4) { border-top-color:#ea580c; }
+.cards .card:nth-child(5) { border-top-color:#0d9488; }
 .card:hover, .doc:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
 .doc { transition:transform .15s, box-shadow .15s; }
 table tr:hover td { background:#f8fafc; }
@@ -267,6 +268,13 @@ def render_classification(documents, label_rows):
     )
 
 
+def format_answer(text):
+    """Escape the answer, then turn **bold** markdown into bold text."""
+    import re
+    escaped = esc(text)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+
+
 def render_answers(answers):
     if not answers:
         return ""
@@ -275,7 +283,7 @@ def render_answers(answers):
         cards.append(
             "<div class='qa'>"
             f"<div class='qa-q'>{esc(a['question'])}</div>"
-            f"<div class='qa-a'>{esc(a['answer'])}</div>"
+            f"<div class='qa-a'>{format_answer(a['answer'])}</div>"
             f"<div class='qa-meta'>{esc(a.get('date', ''))} &middot; {esc(a.get('model', ''))} &middot; "
             f"{a.get('tool_calls', 0)} tool call(s)</div>"
             "</div>"
@@ -283,7 +291,8 @@ def render_answers(answers):
     return (
         "<h2 id='agent'>Ask the agent</h2>"
         "<p class='none'>Answers written by Gemini from the saved results, using the same read-only tools "
-        "as the pipeline. They were not checked against an answer key.</p>"
+        "as the pipeline. The two questions below were checked by hand against the answer key and the "
+        "labels. That is a spot check, not a full test.</p>"
         + "".join(cards)
     )
 
@@ -344,6 +353,13 @@ def build_page(insights, key_rows, label_rows, answers=()):
     documents = insights["documents"]
     threshold = insights.get("overlap_threshold_pct", 25.0)
     answers_html = render_answers(list(answers))
+    agent_card = ""
+    if answers:
+        agent_card = (
+            "<div class=\"card\" data-target=\"agent\" tabindex=\"0\"><div class=\"label\">Agent questions</div>"
+            f"<div class=\"value\">{len(answers)}</div>"
+            "<div class=\"sub\">answers shown in Ask the agent</div></div>"
+        )
 
     scored = score_open_items(documents, key_rows)
     correct, total_labelled = score_classification(documents, label_rows)
@@ -379,6 +395,7 @@ def build_page(insights, key_rows, label_rows, answers=()):
       <div class="card" data-target="overlap" tabindex="0"><div class="label">Overlap pairs found</div>
         <div class="value">{overlap_found} / {overlap_expected}</div>
         <div class="sub">planted duplicate pairs above {threshold:.0f}%</div></div>
+      {agent_card}
     </div>"""
 
     missed = ""

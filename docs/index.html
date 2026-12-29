@@ -57,6 +57,7 @@ h2 { border-left:4px solid var(--accent); padding-left:10px; }
 .cards .card:nth-child(2) { border-top-color:#15803d; }
 .cards .card:nth-child(3) { border-top-color:#7c3aed; }
 .cards .card:nth-child(4) { border-top-color:#ea580c; }
+.cards .card:nth-child(5) { border-top-color:#0d9488; }
 .card:hover, .doc:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
 .doc { transition:transform .15s, box-shadow .15s; }
 table tr:hover td { background:#f8fafc; }
@@ -106,6 +107,7 @@ html { scroll-behavior:smooth; }
       <div class="card" data-target="overlap" tabindex="0"><div class="label">Overlap pairs found</div>
         <div class="value">4 / 4</div>
         <div class="sub">planted duplicate pairs above 25%</div></div>
+      <div class="card" data-target="agent" tabindex="0"><div class="label">Agent questions</div><div class="value">2</div><div class="sub">answers shown in Ask the agent</div></div>
     </div>
 <div class="note">First results on 17 synthetic documents. The prompt was adjusted using these same documents, so the scores show fit to this set, not accuracy on new documents. A proper test needs fresh documents and an answer key written by someone outside the project.</div>
 <div class='note' style='background:#e0e7ff;color:#1e3a8a'>The answer key was revised on 28 December 2026. Precision with the original key was 62% and recall was 100%. The revised key adds 2 items from doc_15, found after reviewing the output. The scores above use the revised key.</div>
@@ -118,10 +120,10 @@ html { scroll-behavior:smooth; }
 
 
 
-<h2 id='agent'>Ask the agent</h2><p class='none'>Answers written by Gemini from the saved results, using the same read-only tools as the pipeline. They were not checked against an answer key.</p><div class='qa'><div class='qa-q'>What open items does doc_13 have?</div><div class='qa-a'>Doc_13 has the following open items:
+<h2 id='agent'>Ask the agent</h2><p class='none'>Answers written by Gemini from the saved results, using the same read-only tools as the pipeline. The two questions below were checked by hand against the answer key and the labels. That is a spot check, not a full test.</p><div class='qa'><div class='qa-q'>What open items does doc_13 have?</div><div class='qa-a'>Doc_13 has the following open items:
 
-1. **Locations endpoint addition:** The addition of the locations endpoint is not yet agreed upon (added in draft, not yet agreed) [doc_13].
-2. **Rate limit confirmation:** The rate limit still needs to be confirmed with the infrastructure team [doc_13].</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div><div class='qa'><div class='qa-q'>Which documents are invoices?</div><div class='qa-a'>The documents that are invoices are doc_05 and doc_12.</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div>
+1. <strong>Locations endpoint addition:</strong> The addition of the locations endpoint is not yet agreed upon (added in draft, not yet agreed) [doc_13].
+2. <strong>Rate limit confirmation:</strong> The rate limit still needs to be confirmed with the infrastructure team [doc_13].</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div><div class='qa'><div class='qa-q'>Which documents are invoices?</div><div class='qa-a'>The documents that are invoices are doc_05 and doc_12.</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div>
 
 <h2 id="documents">Documents</h2>
 <div class="filters">
