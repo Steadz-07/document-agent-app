@@ -58,6 +58,21 @@ python scripts/build_report.py
 
 This scores the open items against `data/open_items_answer_key.csv` and writes `docs/index.html`. Open that file in a browser.
 
+Ask the document agent a question in plain language:
+
+```
+python scripts/run_agent.py --dry-run "Which documents overlap?"
+python scripts/run_agent.py "Which documents overlap?"
+```
+
+The first command shows what the tools would return, with no API calls. The second asks Gemini, which answers by calling read-only tools over the saved results. A live question uses at least 2 Gemini requests, so keep an eye on the free daily limit.
+
+### How the agent works
+
+- **Tools:** `list_documents`, `get_open_items`, `get_overlaps` and `search_text`. They only read the saved results (`src/agent/tools.py`).
+- **Loop:** Gemini asks for a tool, the code runs it and sends the result back, and Gemini answers. A question can use at most 3 tool calls by default (`--max-calls`).
+- **Threshold:** the instructions tell the model to use the pipeline's overlap threshold (25%) and to say when it mentions a pair below it (`src/agent/loop.py`).
+
 ### How the open items are scored
 
 - **Answer key:** `data/open_items_answer_key.csv` lists the open items each document should have. Rows marked `not_open` are traps: things that look open but are not.
@@ -102,6 +117,11 @@ The tests check the code, not the sample documents:
   - `test_model_error_does_not_stop_the_run`: one failed document does not stop the others.
   - `test_retries_quota_error_then_succeeds`: a quota error is retried after the wait Google asks for.
   - `test_evaluate_counts_correct_and_mistakes`: accuracy and mistakes are counted correctly.
+
+- `test_agent_tools.py`
+  - Checks that the four agent tools return the right documents, open items, overlaps and passages, and that bad input gives a clear message.
+- `test_agent_loop.py`
+  - Checks the Gemini loop with a fake model, so no quota is used: a plain answer, a tool call and its reply, the tool call limit, unknown tools, bad arguments, and the threshold in the instructions.
 
 - `test_insights.py`
   - Checks that the most distinctive words are picked as topics, that common and short words are ignored, and that an open-item quote counts only when it appears in the document, including across line breaks.
