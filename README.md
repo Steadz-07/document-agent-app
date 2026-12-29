@@ -83,11 +83,12 @@ The first command shows what the tools would return, with no API calls. The seco
 
 ### Results so far
 
-| Run | Precision | Recall | Key |
-|---|---|---|---|
-| Prompt v1 | 56% | 100% | Original |
-| Prompt v2 | 62% | 100% | Original |
-| Prompt v2 | 88% | 100% | Revised on 28 Dec 2026 (two doc_15 items added after reviewing the output) |
+| Prompt | Original key (5 items) | Revised key (7 items) |
+|---|---|---|
+| v1 | 56% precision, 100% recall | 56% precision, 71% recall |
+| v2 | 62% precision, 100% recall | 88% precision, 100% recall |
+
+The original key was written after the first run (prompt v1). It was revised on 28 Dec 2026, when a review of the v2 output showed that it had missed two real open items in doc_15. Prompt v1 did not find those two items either, so its recall drops with the revised key. Compare the prompts within one column, not across columns.
 
 Classification: 17 of 17 correct on the sample labels. The labels were written alongside the documents, so this is an easy test.
 
