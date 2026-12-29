@@ -78,6 +78,11 @@ table tr:hover td { background:#f8fafc; }
 .doc.collapsed header::after { content:"B8"; }
 .doc.collapsed .topics, .doc.collapsed .item { display:none; }
 .doc header h3 { flex:1; }
+.qa { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent);
+      border-radius:10px; padding:14px 18px; margin-top:12px; }
+.qa-q { font-weight:600; }
+.qa-a { margin-top:6px; white-space:pre-wrap; font-size:14px; }
+.qa-meta { margin-top:8px; font-size:12px; color:var(--muted); }
 .card[data-target] { cursor:pointer; }
 .card[data-target]:focus { outline:2px solid var(--accent); outline-offset:2px; }
 html { scroll-behavior:smooth; }
@@ -112,6 +117,11 @@ html { scroll-behavior:smooth; }
 <table><thead><tr><th>Pair</th><th>Shared text</th><th>Share</th><th>Longest shared run</th><th>Threshold</th></tr></thead><tbody><tr><td>doc_03 &harr; doc_13 &middot; planted pair</td><td><div class='bar'><span style='width:100%'></span></div></td><td>82.4%</td><td>37 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_08 &harr; doc_11 &middot; planted pair</td><td><div class='bar'><span style='width:71%'></span></div></td><td>58.3%</td><td>39 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_06 &harr; doc_07 &middot; planted pair</td><td><div class='bar'><span style='width:66%'></span></div></td><td>54.4%</td><td>21 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_02 &harr; doc_09 &middot; planted pair</td><td><div class='bar'><span style='width:61%'></span></div></td><td>50.0%</td><td>34 words</td><td><span class="flag yes">above threshold</span></td></tr><tr><td>doc_05 &harr; doc_12</td><td><div class='bar'><span style='width:26%'></span></div></td><td>21.4%</td><td>9 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_14 &harr; doc_15</td><td><div class='bar'><span style='width:10%'></span></div></td><td>7.9%</td><td>10 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_08 &harr; doc_12</td><td><div class='bar'><span style='width:3%'></span></div></td><td>2.4%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_11 &harr; doc_12</td><td><div class='bar'><span style='width:3%'></span></div></td><td>2.4%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_05 &harr; doc_08</td><td><div class='bar'><span style='width:2%'></span></div></td><td>1.9%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_05 &harr; doc_11</td><td><div class='bar'><span style='width:2%'></span></div></td><td>1.9%</td><td>5 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_01 &harr; doc_02</td><td><div class='bar'><span style='width:0%'></span></div></td><td>0.0%</td><td>1 words</td><td><span class="flag no">below threshold</span></td></tr><tr><td>doc_01 &harr; doc_03</td><td><div class='bar'><span style='width:0%'></span></div></td><td>0.0%</td><td>1 words</td><td><span class="flag no">below threshold</span></td></tr></tbody></table><p class='none'>Threshold: 25% of the smaller document. Pairs are shown from the highest share down, top 12.</p>
 
 
+
+<h2 id='agent'>Ask the agent</h2><p class='none'>Answers written by Gemini from the saved results, using the same read-only tools as the pipeline. They were not checked against an answer key.</p><div class='qa'><div class='qa-q'>What open items does doc_13 have?</div><div class='qa-a'>Doc_13 has the following open items:
+
+1. **Locations endpoint addition:** The addition of the locations endpoint is not yet agreed upon (added in draft, not yet agreed) [doc_13].
+2. **Rate limit confirmation:** The rate limit still needs to be confirmed with the infrastructure team [doc_13].</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div><div class='qa'><div class='qa-q'>Which documents are invoices?</div><div class='qa-a'>The documents that are invoices are doc_05 and doc_12.</div><div class='qa-meta'>2026-12-29 &middot; gemini-3.5-flash-lite &middot; 1 tool call(s)</div></div>
 
 <h2 id="documents">Documents</h2>
 <div class="filters">
