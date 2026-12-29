@@ -58,6 +58,13 @@ def test_tool_call_limit_stops_the_loop():
     assert result["tool_calls"] == 2
 
 
+def test_instruction_states_the_threshold_from_the_results():
+    from src.agent.loop import system_instruction
+    text = system_instruction(sample_results())
+    assert "at least 25% of their text" in text
+    assert "below the threshold" in text
+
+
 def test_unknown_tool_returns_an_error_message():
     assert "unknown tool" in run_tool(sample_results(), "delete_everything", {})["error"]
 

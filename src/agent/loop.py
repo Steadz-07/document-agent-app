@@ -32,11 +32,16 @@ SCHEMAS = {
     },
 }
 
-SYSTEM_INSTRUCTION = (
-    "You answer questions about a set of company documents. Use the tools to look up "
-    "facts and do not guess. Cite document IDs such as doc_03 in your answer. If the "
-    "tools find nothing, say so."
-)
+def system_instruction(results):
+    """The instructions for the model. The overlap threshold comes from the saved results."""
+    return (
+        "You answer questions about a set of company documents. Use the tools to look up "
+        "facts and do not guess. Cite document IDs such as doc_03 in your answer. "
+        f"Two documents count as overlapping when they share at least {results.threshold:.0f}% "
+        "of their text. Unless the user asks otherwise, list only pairs at or above that "
+        "threshold. If you mention a pair below it, say that it is below the threshold. "
+        "If the tools find nothing, say so."
+    )
 
 
 def declarations():
@@ -63,7 +68,7 @@ def run_tool(results, name, args):
 def ask(client, question, results, model, max_calls=5):
     """Answer a question, using at most max_calls tool calls."""
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_INSTRUCTION,
+        system_instruction=system_instruction(results),
         tools=[types.Tool(function_declarations=declarations())],
     )
     contents = [types.Content(role="user", parts=[types.Part(text=question)])]
