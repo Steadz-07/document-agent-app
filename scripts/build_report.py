@@ -101,6 +101,11 @@ table tr:hover td { background:#f8fafc; }
 .doc.collapsed header::after { content:"\25B8"; }
 .doc.collapsed .topics, .doc.collapsed .item { display:none; }
 .doc header h3 { flex:1; }
+.qa { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent);
+      border-radius:10px; padding:14px 18px; margin-top:12px; }
+.qa-q { font-weight:600; }
+.qa-a { margin-top:6px; white-space:pre-wrap; font-size:14px; }
+.qa-meta { margin-top:8px; font-size:12px; color:var(--muted); }
 .card[data-target] { cursor:pointer; }
 .card[data-target]:focus { outline:2px solid var(--accent); outline-offset:2px; }
 html { scroll-behavior:smooth; }
@@ -262,6 +267,27 @@ def render_classification(documents, label_rows):
     )
 
 
+def render_answers(answers):
+    if not answers:
+        return ""
+    cards = []
+    for a in sorted(answers, key=lambda a: a.get("date", "")):
+        cards.append(
+            "<div class='qa'>"
+            f"<div class='qa-q'>{esc(a['question'])}</div>"
+            f"<div class='qa-a'>{esc(a['answer'])}</div>"
+            f"<div class='qa-meta'>{esc(a.get('date', ''))} &middot; {esc(a.get('model', ''))} &middot; "
+            f"{a.get('tool_calls', 0)} tool call(s)</div>"
+            "</div>"
+        )
+    return (
+        "<h2 id='agent'>Ask the agent</h2>"
+        "<p class='none'>Answers written by Gemini from the saved results, using the same read-only tools "
+        "as the pipeline. They were not checked against an answer key.</p>"
+        + "".join(cards)
+    )
+
+
 def render_overlap(rows, expected_pairs_set, threshold):
     body = []
     top = max((r["shared_pct"] for r in rows), default=100) or 100
@@ -314,9 +340,10 @@ def render_document(doc_id, info, report_rows):
     )
 
 
-def build_page(insights, key_rows, label_rows):
+def build_page(insights, key_rows, label_rows, answers=()):
     documents = insights["documents"]
     threshold = insights.get("overlap_threshold_pct", 25.0)
+    answers_html = render_answers(list(answers))
 
     scored = score_open_items(documents, key_rows)
     correct, total_labelled = score_classification(documents, label_rows)
@@ -386,6 +413,8 @@ def build_page(insights, key_rows, label_rows):
 
 {missed}
 
+{answers_html}
+
 <h2 id="documents">Documents</h2>
 <div class="filters">
   <button class="pill active" data-filter="all">All items</button>
@@ -408,13 +437,15 @@ def main():
     parser.add_argument("--key", default=ROOT / "data/open_items_answer_key.csv", type=Path)
     parser.add_argument("--labels", default=ROOT / "data/labels.csv", type=Path)
     parser.add_argument("--out", default=ROOT / "docs/index.html", type=Path)
+    parser.add_argument("--answers", default=ROOT / "data/processed/agent_answers.json", type=Path)
     args = parser.parse_args()
 
     insights = json.loads(args.insights.read_text(encoding="utf-8"))
     key_rows = read_csv(args.key)
     label_rows = read_csv(args.labels)
+    answers = json.loads(args.answers.read_text(encoding="utf-8")) if args.answers.exists() else []
 
-    page = build_page(insights, key_rows, label_rows)
+    page = build_page(insights, key_rows, label_rows, answers)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")
 

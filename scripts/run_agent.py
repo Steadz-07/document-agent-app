@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 from google import genai  # noqa: E402
 
+from src.agent.answers import save_answer  # noqa: E402
 from src.agent.loop import ask  # noqa: E402
 from src.agent.tools import Results, get_overlaps, list_documents  # noqa: E402
 
@@ -55,8 +56,18 @@ def main():
     print(f"Tool calls used: {result['tool_calls']}\n")
     if result.get("error"):
         print("Error:", result["error"])
-    else:
-        print(result["answer"])
+        return
+
+    print(result["answer"])
+    saved = save_answer(
+        ROOT / "data/processed/agent_answers.json",
+        args.question,
+        result["answer"],
+        model=model,
+        tool_calls=result["tool_calls"],
+    )
+    if saved:
+        print("\nSaved for the results page (data\\processed\\agent_answers.json).")
 
 
 if __name__ == "__main__":
